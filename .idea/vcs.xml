@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="$PROJECT_DIR$/Cart" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/DAY1" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/DAY2_Spring_Core" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/DAY3_Circular_Dep_Bean_Scope" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/DAY4_Bean_Lifecycle" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/DAY5_Spring_XML_Config" vcs="Git" />
+  </component>
+</project>

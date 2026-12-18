@@ -1,0 +1,21 @@
+package org.utsav.web.aoplearning.dto;
+
+import org.utsav.web.aoplearning.enums.Genre;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Set;
+
+public record MovieDTO(
+        Integer id,
+        String movieName,
+        String title,
+        String description,
+        Set<Genre> genre,
+        String imageUrl,
+        LocalDate releasedDate,
+        BigDecimal rating,
+        Integer createdBy,
+        LocalDateTime createdAt
+) {}
