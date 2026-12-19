@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 
 public record UserDTO(
         Integer id,
-        String username,
+        String userName,
         String password,
         String email,
         Role role,
@@ -16,5 +16,16 @@ public record UserDTO(
         if (role == null) {
             role = Role.USER;
         }
+    }
+
+    public UserDTO(){
+        this(
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+        );
     }
 }

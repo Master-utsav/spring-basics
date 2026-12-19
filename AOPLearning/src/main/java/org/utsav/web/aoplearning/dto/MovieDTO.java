@@ -5,6 +5,7 @@ import org.utsav.web.aoplearning.enums.Genre;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.Set;
 
 public record MovieDTO(
@@ -18,4 +19,19 @@ public record MovieDTO(
         BigDecimal rating,
         Integer createdBy,
         LocalDateTime createdAt
-) {}
+) {
+    public MovieDTO() {
+        this(
+                null,
+                null,
+                null,
+                null,
+                Collections.emptySet(),
+                null,
+                null,
+                null,
+                null,
+                null
+        );
+    }
+}

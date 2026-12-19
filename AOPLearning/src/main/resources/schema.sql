@@ -36,3 +36,9 @@ CREATE TABLE IF NOT EXISTS movies (
     ON DELETE RESTRICT
     ON UPDATE CASCADE
     );
+
+CREATE TABLE IF NOT EXISTS movie_genre (
+                                           movie_id BIGINT NOT NULL,
+                                           genre VARCHAR(50) NOT NULL,
+    CONSTRAINT fk_movie_genre_movie FOREIGN KEY (movie_id) REFERENCES movies(id) ON DELETE CASCADE
+);

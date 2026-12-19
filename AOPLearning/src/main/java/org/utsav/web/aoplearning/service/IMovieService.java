@@ -6,7 +6,8 @@ import java.util.Iterator;
 
 public interface IMovieService {
      Iterator<MovieDTO> getAllMovies();
-     boolean addMovie(MovieDTO movieDTO);
-     boolean updateMovie(int id, MovieDTO movieDTO);
-     boolean deleteMovie(int id);
+     Iterator<MovieDTO> getMoviePage(int pageNumber, int size);
+     void addMovie(MovieDTO movieDTO);
+     void updateMovie(int id, MovieDTO movieDTO);
+     void deleteMovie(int id);
 }

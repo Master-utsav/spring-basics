@@ -1,15 +1,16 @@
 package org.utsav.web.aoplearning.service;
 
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 import org.utsav.web.aoplearning.dao.IMovieDAO;
 import org.utsav.web.aoplearning.dto.MovieDTO;
 import org.utsav.web.aoplearning.entity.Movie;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 
+@Service
 public class MovieService implements IMovieService {
 
     @Autowired
@@ -18,40 +19,63 @@ public class MovieService implements IMovieService {
     @Override
     public Iterator<MovieDTO> getAllMovies() {
         Iterator<Movie> movies = movieDAO.getAllMovies();
-        ArrayList<MovieDTO> movieDTO = new ArrayList<>();
-        BeanUtils.copyProperties(movies, movieDTO);
-        return movieDTO.iterator();
+        ArrayList<MovieDTO> movieDTOList = new ArrayList<>();
+        while (movies.hasNext()) {
+            movieDTOList.add(toDTO(movies.next()));
+        }
+        return movieDTOList.iterator();
     }
 
     @Override
-    public boolean addMovie(MovieDTO movieDTO) {
+    public Iterator<MovieDTO> getMoviePage(int page, int size) {
+        Iterator<Movie> movies = movieDAO.getMoviePage(page, size);
+        ArrayList<MovieDTO> movieDTOList = new ArrayList<>();
+        while (movies.hasNext()) {
+            movieDTOList.add(toDTO(movies.next()));
+        }
+        return movieDTOList.iterator();
+    }
+
+    @Override
+    public void addMovie(MovieDTO movieDTO) {
+        movieDAO.addMovie(toEntity(movieDTO));
+    }
+
+    @Override
+    public void updateMovie(int id, MovieDTO movieDTO) {
+        movieDAO.updateMovie(id, toEntity(movieDTO));
+    }
+
+    @Override
+    public void deleteMovie(int id) {
+        movieDAO.deleteMovie(id);
+    }
+
+    private Movie toEntity(MovieDTO dto) {
         Movie movie = new Movie();
-        BeanUtils.copyProperties(movieDTO, movie);
-        movie = movieDAO.addMovie(movie);
-        return movie != null;
+        movie.setMovieName(dto.movieName());
+        movie.setTitle(dto.title());
+        movie.setDescription(dto.description());
+        movie.setGenre(dto.genre() != null ? new HashSet<>(dto.genre()) : new HashSet<>());
+        movie.setImageUrl(dto.imageUrl());
+        movie.setReleasedDate(dto.releasedDate());
+        movie.setRating(dto.rating());
+        movie.setCreatedBy(dto.createdBy());
+        return movie;
     }
 
-    @Override
-    public boolean updateMovie(int id, MovieDTO movieDTO) {
-        Movie movie = new Movie();
-        BeanUtils.copyProperties(movieDTO, movie);
-        try{
-            movieDAO.updateMovie(id, movie);
-            return true;
-        }
-        catch (EntityNotFoundException e){
-            return false;
-        }
-    }
-
-    @Override
-    public boolean deleteMovie(int id) {
-        try{
-            movieDAO.deleteMovie(id);
-            return true;
-        }
-        catch (EntityNotFoundException e){
-            return false;
-        }
+    private MovieDTO toDTO(Movie movie) {
+        return new MovieDTO(
+                movie.getId(),
+                movie.getMovieName(),
+                movie.getTitle(),
+                movie.getDescription(),
+                movie.getGenre(),
+                movie.getImageUrl(),
+                movie.getReleasedDate(),
+                movie.getRating(),
+                movie.getCreatedBy(),
+                movie.getCreatedAt()
+        );
     }
 }

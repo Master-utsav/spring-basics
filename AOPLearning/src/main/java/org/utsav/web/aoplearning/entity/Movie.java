@@ -1,6 +1,7 @@
 package org.utsav.web.aoplearning.entity;
 
 import jakarta.persistence.*;
+import org.utsav.web.aoplearning.converter.GenreSetConverter;
 import org.utsav.web.aoplearning.enums.Genre;
 
 import java.math.BigDecimal;
@@ -26,10 +27,8 @@ public class Movie {
     @Column(name = "description", columnDefinition = "TEXT")
     private String description;
 
-    @ElementCollection(targetClass = Genre.class, fetch = FetchType.EAGER)
-    @CollectionTable(name = "movie_genres", joinColumns = @JoinColumn(name = "movie_id"))
-    @Enumerated(EnumType.STRING)
-    @Column(name = "genre", nullable = false)
+    @Convert(converter = GenreSetConverter.class)
+    @Column(name = "genre", nullable = false, columnDefinition = "SET('ACTION','COMEDY','DRAMA','HORROR','SCI_FI','THRILLER','ROMANCE','ANIMATION','DOCUMENTARY')")
     private Set<Genre> genre = new HashSet<>();
 
     @Column(name = "image_url", length = 500)
@@ -41,10 +40,10 @@ public class Movie {
     @Column(name = "rating", precision = 3, scale = 1)
     private BigDecimal rating;
 
-    @Column(name = "created_by", nullable = false)
+    @Column(name = "created_by")
     private Integer createdBy;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
     public Movie() {

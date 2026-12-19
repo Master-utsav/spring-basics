@@ -7,7 +7,8 @@ import java.util.Iterator;
 public interface IMovieDAO {
 
     Iterator<Movie> getAllMovies();
-    Movie addMovie(Movie movie);
-    Movie updateMovie(int id, Movie movie);
+    Iterator<Movie> getMoviePage(int page, int size);
+    void addMovie(Movie movie);
+    void updateMovie(int id, Movie movie);
     void deleteMovie(int id);
 }

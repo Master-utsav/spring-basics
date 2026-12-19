@@ -1,17 +1,52 @@
 package org.utsav.web.aoplearning.controller;
 
-
-import org.springframework.http.RequestEntity;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.utsav.web.aoplearning.dto.ApiResponse;
-import org.utsav.web.aoplearning.entity.User;
+import org.utsav.web.aoplearning.dto.UserDTO;
+import org.utsav.web.aoplearning.dto.UserLoginDTO;
+import org.utsav.web.aoplearning.enums.ResponseType;
+import org.utsav.web.aoplearning.service.IUserService;
+import org.utsav.web.aoplearning.service.MailService;
+
 
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
 
-    @PostMapping("/login")
-    public RequestEntity<ApiResponse<User>> authLoginPostMapper(@RequestParam String nameOrEmail, @RequestParam String password){
+    @Autowired
+    IUserService userService;
 
+    @Autowired
+    MailService mailService;
+
+    @PostMapping("/signup")
+    public ResponseEntity<ApiResponse<Void>> authSignupPostMapper(@RequestBody UserDTO userDTO){
+        userService.createUser(userDTO);
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(new ApiResponse<>(HttpStatus.OK.value(), ResponseType.SUCCESS, "User Created Successfully", null));
     }
+
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse<UserDTO>> authLoginPostMapper(@RequestBody UserLoginDTO userLoginDTO, HttpSession httpSession){
+        UserDTO userDTO = userService.validateUser(userLoginDTO);
+        mailService.sendLoginMail(userDTO.email(), userDTO.userName());
+        httpSession.setAttribute("user", userDTO);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(new ApiResponse<>(HttpStatus.CREATED.value(), ResponseType.SUCCESS, "User Logged in Successfully", userDTO));
+    }
+
+    @GetMapping("/logout")
+    public ResponseEntity<ApiResponse<UserDTO>> authLogoutGetMapper(HttpSession httpSession){
+        httpSession.invalidate();
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(new ApiResponse<>(HttpStatus.OK.value(), ResponseType.SUCCESS, "User Logged out Successfully", null));
+    }
+
 }

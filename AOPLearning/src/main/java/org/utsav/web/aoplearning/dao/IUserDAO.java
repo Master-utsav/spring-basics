@@ -3,9 +3,9 @@ package org.utsav.web.aoplearning.dao;
 import org.utsav.web.aoplearning.entity.User;
 
 public interface IUserDAO {
-     User getUserById(int id);
-     User addUser(User user);
-     User getUserByNameOrEmail(String nameOrEmail);
+     User getUser(int id);
+     void createUser(User user);
+     User validateUser(String userNameOrEmail, String password);
      void deleteUser(int id);
-     User updateUser(int id, User user);
+     void updateUser(int id, User user);
 }

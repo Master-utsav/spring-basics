@@ -17,16 +17,19 @@ import java.util.Iterator;
 public class MovieController {
 
     @Autowired
-    private IMovieService movieService;
+    IMovieService movieService;
 
     @GetMapping
     public ResponseEntity<ApiResponse<Iterator<MovieDTO>>> moviesGetMapper() {
         Iterator<MovieDTO> movies = movieService.getAllMovies();
-        if(movies == null){
-            return ResponseEntity
-                    .status(HttpStatus.OK)
-                    .body(new ApiResponse<>(HttpStatus.OK.value(), ResponseType.ERROR, "Failed to fetched movies", null));
-        }
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(new ApiResponse<>(HttpStatus.OK.value(),  ResponseType.SUCCESS, "Movies fetched successfully", movies));
+    }
+
+    @GetMapping("/{pageNumber}/{size}")
+    public ResponseEntity<ApiResponse<Iterator<MovieDTO>>> moviePagesGetMapper(@PathVariable("pageNumber") Integer pageNumber, @PathVariable("size") Integer size) {
+        Iterator<MovieDTO> movies = movieService.getMoviePage(pageNumber, size);
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(new ApiResponse<>(HttpStatus.OK.value(),  ResponseType.SUCCESS, "Movies fetched successfully", movies));
@@ -34,12 +37,7 @@ public class MovieController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<MovieDTO>> moviesPostMapper(@RequestBody MovieDTO movieDTO) {
-        boolean isSuccess = movieService.addMovie(movieDTO);
-        if(!isSuccess){
-            return ResponseEntity
-                    .status(HttpStatus.OK)
-                    .body(new ApiResponse<>(HttpStatus.OK.value(), ResponseType.ERROR, "Failed to add a movie", null));
-        }
+        movieService.addMovie(movieDTO);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(new ApiResponse<>(HttpStatus.CREATED.value(), ResponseType.SUCCESS, "Movie added successfully", movieDTO));
@@ -47,16 +45,8 @@ public class MovieController {
 
 
     @PatchMapping("/{id}")
-    public ResponseEntity<ApiResponse<MovieDTO>> moviesPatchMapper(
-            @PathVariable int id,
-            @RequestBody MovieDTO movieDTO) {
-
-        boolean isSuccess = movieService.updateMovie(id, movieDTO);
-        if(!isSuccess){
-            return ResponseEntity
-                    .status(HttpStatus.OK)
-                    .body(new ApiResponse<>(HttpStatus.OK.value(), ResponseType.ERROR, "Failed to update a movie", null));
-        }
+    public ResponseEntity<ApiResponse<MovieDTO>> moviesPatchMapper(@PathVariable int id, @RequestBody MovieDTO movieDTO) {
+        movieService.updateMovie(id, movieDTO);
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(new ApiResponse<>(HttpStatus.OK.value(), ResponseType.SUCCESS, "Movie updated successfully", movieDTO));
@@ -65,12 +55,7 @@ public class MovieController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> movieDeleteMapper(@PathVariable int id) {
-        boolean isSuccess = movieService.deleteMovie(id);
-        if(!isSuccess){
-            return ResponseEntity
-                    .status(HttpStatus.OK)
-                    .body(new ApiResponse<>(HttpStatus.OK.value(), ResponseType.ERROR, "Failed to delete a movie", null));
-        }
+        movieService.deleteMovie(id);
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(new ApiResponse<>(HttpStatus.OK.value(), ResponseType.SUCCESS, "Movie deleted successfully", null));
